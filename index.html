@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Forecast Sales Dashboard</title>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <!-- Chart.js Library -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- SheetJS Library for Excel Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  </head>
+  <body>
+    <!-- Header -->
+    <header class="header">
+      <div class="header-left">
+        <button class="menu-toggle" id="menuToggle">
+          <i class="fas fa-bars"></i>
+        </button>
+        <h1 class="logo">Sales Forecast Dashboard</h1>
+      </div>
+      <div class="header-right">
+        <!-- Enhanced Search Box -->
+        <div class="search-box">
+          <i class="fas fa-search"></i>
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Search sales, orders, dates..."
+          />
+          <div class="search-results" id="searchResults"></div>
+        </div>
+
+        <!-- Theme Toggle Dropdown -->
+        <div class="theme-selector">
+          <button class="theme-btn" id="themeBtn">
+            <i class="fas fa-palette"></i>
+            <span id="currentTheme">Dark</span>
+            <i class="fas fa-chevron-down"></i>
+          </button>
+          
+          <!-- Theme Dropdown -->
+          <div class="theme-dropdown" id="themeDropdown">
+            <ul class="theme-options">
+              <li data-theme="dark" class="active">
+                <i class="fas fa-moon"></i>
+                <span>Dark Mode</span>
+                <i class="fas fa-check theme-check"></i>
+              </li>
+              <li data-theme="light">
+                <i class="fas fa-sun"></i>
+                <span>Light Mode</span>
+                <i class="fas fa-check theme-check"></i>
+              </li>
+              <li data-theme="blue">
+                <i class="fas fa-droplet"></i>
+                <span>Blue Theme</span>
+                <i class="fas fa-check theme-check"></i>
+              </li>
+              <li data-theme="green">
+                <i class="fas fa-leaf"></i>
+                <span>Green Theme</span>
+                <i class="fas fa-check theme-check"></i>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Clickable Notification Button -->
+        <button class="notification-btn" id="notificationBtn">
+          <i class="fas fa-bell"></i>
+          <span class="badge" id="notificationBadge">3</span>
+        </button>
+
+        <!-- Notification Dropdown -->
+        <div class="notification-dropdown" id="notificationDropdown">
+          <div class="notification-header">
+            <h4>Notifications</h4>
+            <button class="mark-read-btn">Mark all as read</button>
+          </div>
+          <div class="notification-list">
+            <div class="notification-item unread">
+              <i class="fas fa-exclamation-circle"></i>
+              <div class="notification-content">
+                <p>Sales dropped by 8.5% on Oct 06</p>
+                <span class="notification-time">2 hours ago</span>
+              </div>
+            </div>
+            <div class="notification-item unread">
+              <i class="fas fa-cloud-rain"></i>
+              <div class="notification-content">
+                <p>Heavy rain expected tomorrow</p>
+                <span class="notification-time">4 hours ago</span>
+              </div>
+            </div>
+            <div class="notification-item unread">
+              <i class="fas fa-chart-line"></i>
+              <div class="notification-content">
+                <p>Weekly target achieved: 112.5%</p>
+                <span class="notification-time">1 day ago</span>
+              </div>
+            </div>
+            <div class="notification-item">
+              <i class="fas fa-info-circle"></i>
+              <div class="notification-content">
+                <p>New dashboard features available</p>
+                <span class="notification-time">2 days ago</span>
+              </div>
+            </div>
+          </div>
+          <div class="notification-footer">
+            <a href="#all-notifications">View all notifications</a>
+          </div>
+        </div>
+
+        <!-- User Profile with Dropdown -->
+        <div class="user-profile" id="userProfile">
+          <img
+            src="https://ui-avatars.com/api/?name=Admin&background=4a9eff&color=fff"
+            alt="User"
+          />
+          <span>Admin</span>
+          <i class="fas fa-chevron-down"></i>
+        </div>
+
+        <!-- User Dropdown Menu -->
+        <div class="user-dropdown" id="userDropdown">
+          <div class="user-dropdown-header">
+            <img
+              src="https://ui-avatars.com/api/?name=Admin&background=4a9eff&color=fff"
+              alt="User"
+            />
+            <div>
+              <h4>Admin User</h4>
+              <p>admin@salesforecast.com</p>
+            </div>
+          </div>
+          <ul class="user-dropdown-menu">
+            <li>
+              <a href="#profile">
+                <i class="fas fa-user"></i>
+                <span>My Profile</span>
+              </a>
+            </li>
+            <li>
+              <a href="#settings">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+              </a>
+            </li>
+            <li>
+              <a href="#help">
+                <i class="fas fa-question-circle"></i>
+                <span>Help & Support</span>
+              </a>
+            </li>
+            <li class="divider"></li>
+            <li>
+              <a href="#logout" id="logoutBtn" class="logout-link">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </header>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <nav class="sidebar-nav">
+        <ul>
+          <li class="active">
+            <a href="#dashboard" data-section="dashboard">
+              <i class="fas fa-chart-line"></i>
+              <span>Dashboard</span>
+            </a>
+          </li>
+          <li>
+            <a href="#weekly" data-section="weekly">
+              <i class="fas fa-calendar-week"></i>
+              <span>Weekly Comparison</span>
+            </a>
+          </li>
+          <li>
+            <a href="#daily" data-section="daily">
+              <i class="fas fa-table"></i>
+              <span>Daily Summary</span>
+            </a>
+          </li>
+          <li>
+            <a href="#drilldown" data-section="drilldown">
+              <i class="fas fa-search-plus"></i>
+              <span>Detailed Drill-Down</span>
+            </a>
+          </li>
+          <li>
+            <a href="#weather" data-section="weather">
+              <i class="fas fa-cloud-sun"></i>
+              <span>Weather Impact</span>
+            </a>
+          </li>
+          <li>
+            <a href="#settings" data-section="settings">
+              <i class="fas fa-cog"></i>
+              <span>Settings</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content" id="mainContent">
+      <!-- Dashboard Header -->
+      <div class="dashboard-header" id="dashboard">
+        <div class="page-title">
+          <h2>Sales Forecast Overview</h2>
+          <p>Real-time sales analytics with weather insights</p>
+        </div>
+        <div class="date-range-picker">
+          <button class="date-btn" id="dateRangeBtn">
+            <i class="fas fa-calendar"></i>
+            <span id="selectedDateRange">Last 7 Days</span>
+            <i class="fas fa-chevron-down"></i>
+          </button>
+
+          <!-- Date Range Dropdown -->
+          <div class="date-dropdown" id="dateDropdown">
+            <ul class="date-options">
+              <li data-range="today" data-days="0">
+                <i class="fas fa-calendar-day"></i>
+                <span>Today</span>
+              </li>
+              <li data-range="yesterday" data-days="1">
+                <i class="fas fa-calendar-minus"></i>
+                <span>Yesterday</span>
+              </li>
+              <li data-range="last7days" data-days="7" class="active">
+                <i class="fas fa-calendar-week"></i>
+                <span>Last 7 Days</span>
+              </li>
+              <li data-range="last14days" data-days="14">
+                <i class="fas fa-calendar-alt"></i>
+                <span>Last 14 Days</span>
+              </li>
+              <li data-range="last30days" data-days="30">
+                <i class="fas fa-calendar"></i>
+                <span>Last 30 Days</span>
+              </li>
+              <li data-range="thisweek" data-days="7">
+                <i class="fas fa-calendar-check"></i>
+                <span>This Week</span>
+              </li>
+              <li data-range="thismonth" data-days="30">
+                <i class="fas fa-calendar-plus"></i>
+                <span>This Month</span>
+              </li>
+              <li data-range="lastmonth" data-days="30">
+                <i class="fas fa-history"></i>
+                <span>Last Month</span>
+              </li>
+              <li data-range="custom" data-days="custom">
+                <i class="fas fa-sliders-h"></i>
+                <span>Custom Range</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Cards Section -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-icon blue">
+            <i class="fas fa-dollar-sign"></i>
+          </div>
+          <div class="kpi-content">
+            <p class="kpi-label">Total Sales</p>
+            <h3 class="kpi-value">$54,280</h3>
+            <div class="kpi-change positive">
+              <i class="fas fa-arrow-up"></i>
+              <span>12.5% vs last week</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon green">
+            <i class="fas fa-shopping-cart"></i>
+          </div>
+          <div class="kpi-content">
+            <p class="kpi-label">Total Orders</p>
+            <h3 class="kpi-value">1,284</h3>
+            <div class="kpi-change positive">
+              <i class="fas fa-arrow-up"></i>
+              <span>8.3% vs last week</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon orange">
+            <i class="fas fa-chart-line"></i>
+          </div>
+          <div class="kpi-content">
+            <p class="kpi-label">Average Order Value</p>
+            <h3 class="kpi-value">$42.27</h3>
+            <div class="kpi-change positive">
+              <i class="fas fa-arrow-up"></i>
+              <span>3.8% vs last week</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon purple">
+            <i class="fas fa-cloud-sun"></i>
+          </div>
+          <div class="kpi-content">
+            <p class="kpi-label">Weather Impact</p>
+            <h3 class="kpi-value">-4.2%</h3>
+            <div class="kpi-change negative">
+              <i class="fas fa-arrow-down"></i>
+              <span>3 rainy days this week</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 1: Weekly Comparison -->
+      <div class="dashboard-section" id="weekly">
+        <div class="section-header">
+          <h3>Weekly Sales Comparison</h3>
+          <div class="section-actions">
+            <button class="action-btn" onclick="exportWeeklyData()">
+              <i class="fas fa-download"></i> Export
+            </button>
+          </div>
+        </div>
+
+        <!-- Weekly Stats Summary -->
+        <div class="weekly-stats-summary">
+          <div class="stat-summary-card">
+            <div class="stat-summary-icon">
+              <i class="fas fa-calendar-week"></i>
+            </div>
+            <div class="stat-summary-content">
+              <p class="stat-label">Current Week Total</p>
+              <h3 class="stat-value" id="currentWeekTotal">$54,280</h3>
+              <div class="stat-change positive">
+                <i class="fas fa-arrow-up"></i>
+                <span id="weekGrowthText">+12.5% from last week</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="stat-summary-card">
+            <div class="stat-summary-icon">
+              <i class="fas fa-calendar-alt"></i>
+            </div>
+            <div class="stat-summary-content">
+              <p class="stat-label">Previous Week Total</p>
+              <h3 class="stat-value" id="previousWeekTotal">$48,235</h3>
+              <div class="stat-change neutral">
+                <i class="fas fa-minus"></i>
+                <span>Baseline comparison</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="stat-summary-card">
+            <div class="stat-summary-icon increase">
+              <i class="fas fa-arrow-trend-up"></i>
+            </div>
+            <div class="stat-summary-content">
+              <p class="stat-label">Week-over-Week Growth</p>
+              <h3 class="stat-value" id="weekGrowthValue">$6,045</h3>
+              <div class="stat-change positive">
+                <i class="fas fa-arrow-up"></i>
+                <span id="weekGrowthPercent">12.5% increase</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-grid">
+          <!-- Weekly Trend Chart -->
+          <div class="chart-card large">
+            <div class="chart-header">
+              <h4>Daily Sales: Current Week vs Previous Week</h4>
+              <div class="chart-controls">
+                <button class="chart-toggle-btn active" data-week="current" onclick="toggleWeekData('current')">
+                  Current Week
+                </button>
+                <button class="chart-toggle-btn active" data-week="previous" onclick="toggleWeekData('previous')">
+                  Previous Week
+                </button>
+              </div>
+            </div>
+            <div class="chart-container">
+              <canvas id="weeklyComparisonChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Weekly Stats Cards -->
+          <div class="stats-card-group">
+            <div class="stat-card">
+              <i class="fas fa-arrow-trend-up"></i>
+              <div class="stat-content">
+                <p>Week Growth</p>
+                <h4>+12.5%</h4>
+                <span class="stat-detail">$6,045 increase</span>
+              </div>
+            </div>
+            <div class="stat-card">
+              <i class="fas fa-calendar-check"></i>
+              <div class="stat-content">
+                <p>Best Day</p>
+                <h4>Saturday</h4>
+                <span class="stat-detail">$10,240 sales</span>
+              </div>
+            </div>
+            <div class="stat-card">
+              <i class="fas fa-chart-bar"></i>
+              <div class="stat-content">
+                <p>Daily Average</p>
+                <h4>$7,754</h4>
+                <span class="stat-detail">Current week</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Weekly Comparison Table -->
+        <div class="table-card" style="margin-top: 20px;">
+          <h4 style="margin-bottom: 16px;">Detailed Weekly Comparison</h4>
+          <table class="data-table" id="weeklyComparisonTable">
+            <thead>
+              <tr>
+                <th>Day</th>
+                <th>Current Week Sales</th>
+                <th>Previous Week Sales</th>
+                <th>Difference</th>
+                <th>Change %</th>
+                <th>Trend</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="day-badge">Monday</span></td>
+                <td class="amount">$6,820</td>
+                <td class="amount">$6,450</td>
+                <td class="amount positive-text">+$370</td>
+                <td><span class="impact-badge positive">+5.7%</span></td>
+                <td><i class="fas fa-arrow-up trend-icon positive"></i></td>
+              </tr>
+              <tr>
+                <td><span class="day-badge">Tuesday</span></td>
+                <td class="amount">$8,640</td>
+                <td class="amount">$7,220</td>
+                <td class="amount positive-text">+$1,420</td>
+                <td><span class="impact-badge positive">+19.7%</span></td>
+                <td><i class="fas fa-arrow-up trend-icon positive"></i></td>
+              </tr>
+              <tr>
+                <td><span class="day-badge">Wednesday</span></td>
+                <td class="amount">$8,700</td>
+                <td class="amount">$8,100</td>
+                <td class="amount positive-text">+$600</td>
+                <td><span class="impact-badge positive">+7.4%</span></td>
+                <td><i class="fas fa-arrow-up trend-icon positive"></i></td>
+              </tr>
+              <tr>
+                <td><span class="day-badge">Thursday</span></td>
+                <td class="amount">$7,480</td>
+                <td class="amount">$6,980</td>
+                <td class="amount positive-text">+$500</td>
+                <td><span class="impact-badge positive">+7.2%</span></td>
+                <td><i class="fas fa-arrow-up trend-icon positive"></i></td>
+              </tr>
+              <tr>
+                <td><span class="day-badge">Friday</span></td>
+                <td class="amount">$8,950</td>
+                <td class="amount">$7,850</td>
+                <td class="amount positive-text">+$1,100</td>
+                <td><span class="impact-badge positive">+14.0%</span></td>
+                <td><i class="fas fa-arrow-up trend-icon positive"></i></td>
+              </tr>
+              <tr>
+                <td><span class="day-badge weekend">Saturday</span></td>
+                <td class="amount">$10,240</td>
+                <td class="amount">$8,735</td>
+                <td class="amount positive-text">+$1,505</td>
+                <td><span class="impact-badge positive">+17.2%</span></td>
+                <td><i class="fas fa-arrow-up trend-icon positive"></i></td>
+              </tr>
+              <tr>
+                <td><span class="day-badge weekend">Sunday</span></td>
+                <td class="amount">$9,450</td>
+                <td class="amount">$8,900</td>
+                <td class="amount positive-text">+$550</td>
+                <td><span class="impact-badge positive">+6.2%</span></td>
+                <td><i class="fas fa-arrow-up trend-icon positive"></i></td>
+              </tr>
+              <tr class="total-row">
+                <td><strong>TOTAL</strong></td>
+                <td class="amount"><strong>$54,280</strong></td>
+                <td class="amount"><strong>$48,235</strong></td>
+                <td class="amount positive-text"><strong>+$6,045</strong></td>
+                <td><span class="impact-badge positive"><strong>+12.5%</strong></span></td>
+                <td><i class="fas fa-arrow-up trend-icon positive"></i></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Section 2: Daily Sales Summary -->
+      <div class="dashboard-section" id="daily">
+        <div class="section-header">
+          <h3>Daily Sales Summary</h3>
+          <div class="section-actions">
+            <div class="filter-group">
+              <select class="filter-select" id="dailyFilterSelect" onchange="filterDailyData()">
+                <option value="all">All Days</option>
+                <option value="weekdays">Weekdays Only</option>
+                <option value="weekends">Weekends Only</option>
+                <option value="sunny">Sunny Days</option>
+                <option value="rainy">Rainy Days</option>
+                <option value="positive">Positive Impact</option>
+                <option value="negative">Negative Impact</option>
+              </select>
+              <button class="action-btn" onclick="resetDailyFilter()">
+                <i class="fas fa-redo"></i> Reset
+              </button>
+            </div>
+            <button class="action-btn" onclick="exportDailyData()">
+              <i class="fas fa-download"></i> Export
+            </button>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <table class="data-table" id="dailySummaryTable">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Day</th>
+                <th>Sales</th>
+                <th>Orders</th>
+                <th>Avg Order</th>
+                <th>Weather</th>
+                <th>Temperature</th>
+                <th>Impact</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-day-type="weekday" data-weather="sunny" data-impact="positive">
+                <td>Oct 07, 2025</td>
+                <td><span class="day-badge">Tuesday</span></td>
+                <td class="amount">$8,640</td>
+                <td>204</td>
+                <td>$42.35</td>
+                <td>
+                  <div class="weather-info">
+                    <i class="fas fa-sun weather-icon sunny"></i>
+                    <span>Sunny</span>
+                  </div>
+                </td>
+                <td>28°C</td>
+                <td><span class="impact-badge positive">+5.2%</span></td>
+                <td>
+                  <button
+                    class="detail-btn"
+                    onclick="showDrillDown('2025-10-07')"
+                  >
+                    <i class="fas fa-eye"></i> View
+                  </button>
+                </td>
+              </tr>
+              <tr data-day-type="weekday" data-weather="rainy" data-impact="negative">
+                <td>Oct 06, 2025</td>
+                <td><span class="day-badge">Monday</span></td>
+                <td class="amount">$6,820</td>
+                <td>168</td>
+                <td>$40.60</td>
+                <td>
+                  <div class="weather-info">
+                    <i class="fas fa-cloud-rain weather-icon rainy"></i>
+                    <span>Rainy</span>
+                  </div>
+                </td>
+                <td>22°C</td>
+                <td><span class="impact-badge negative">-8.5%</span></td>
+                <td>
+                  <button
+                    class="detail-btn"
+                    onclick="showDrillDown('2025-10-06')"
+                  >
+                    <i class="fas fa-eye"></i> View
+                  </button>
+                </td>
+              </tr>
+              <tr data-day-type="weekend" data-weather="partly" data-impact="positive">
+                <td>Oct 05, 2025</td>
+                <td><span class="day-badge weekend">Sunday</span></td>
+                <td class="amount">$9,450</td>
+                <td>218</td>
+                <td>$43.35</td>
+                <td>
+                  <div class="weather-info">
+                    <i class="fas fa-cloud-sun weather-icon partly"></i>
+                    <span>Partly Cloudy</span>
+                  </div>
+                </td>
+                <td>26°C</td>
+                <td><span class="impact-badge positive">+3.1%</span></td>
+                <td>
+                  <button
+                    class="detail-btn"
+                    onclick="showDrillDown('2025-10-05')"
+                  >
+                    <i class="fas fa-eye"></i> View
+                  </button>
+                </td>
+              </tr>
+              <tr data-day-type="weekend" data-weather="sunny" data-impact="positive">
+                <td>Oct 04, 2025</td>
+                <td><span class="day-badge weekend">Saturday</span></td>
+                <td class="amount">$10,240</td>
+                <td>239</td>
+                <td>$42.85</td>
+                <td>
+                  <div class="weather-info">
+                    <i class="fas fa-sun weather-icon sunny"></i>
+                    <span>Sunny</span>
+                  </div>
+                </td>
+                <td>29°C</td>
+                <td><span class="impact-badge positive">+7.8%</span></td>
+                <td>
+                  <button
+                    class="detail-btn"
+                    onclick="showDrillDown('2025-10-04')"
+                  >
+                    <i class="fas fa-eye"></i> View
+                  </button>
+                </td>
+              </tr>
+              <tr data-day-type="weekday" data-weather="cloudy" data-impact="negative">
+                <td>Oct 03, 2025</td>
+                <td><span class="day-badge">Friday</span></td>
+                <td class="amount">$8,950</td>
+                <td>212</td>
+                <td>$42.22</td>
+                <td>
+                  <div class="weather-info">
+                    <i class="fas fa-cloud weather-icon cloudy"></i>
+                    <span>Cloudy</span>
+                  </div>
+                </td>
+                <td>24°C</td>
+                <td><span class="impact-badge neutral">-0.8%</span></td>
+                <td>
+                  <button
+                    class="detail-btn"
+                    onclick="showDrillDown('2025-10-03')"
+                  >
+                    <i class="fas fa-eye"></i> View
+                  </button>
+                </td>
+              </tr>
+              <tr data-day-type="weekday" data-weather="rainy" data-impact="negative">
+                <td>Oct 02, 2025</td>
+                <td><span class="day-badge">Thursday</span></td>
+                <td class="amount">$7,480</td>
+                <td>182</td>
+                <td>$41.10</td>
+                <td>
+                  <div class="weather-info">
+                    <i class="fas fa-cloud-rain weather-icon rainy"></i>
+                    <span>Rainy</span>
+                  </div>
+                </td>
+                <td>21°C</td>
+                <td><span class="impact-badge negative">-6.2%</span></td>
+                <td>
+                  <button
+                    class="detail-btn"
+                    onclick="showDrillDown('2025-10-02')"
+                  >
+                    <i class="fas fa-eye"></i> View
+                  </button>
+                </td>
+              </tr>
+              <tr data-day-type="weekday" data-weather="sunny" data-impact="positive">
+                <td>Oct 01, 2025</td>
+                <td><span class="day-badge">Wednesday</span></td>
+                <td class="amount">$8,700</td>
+                <td>206</td>
+                <td>$42.23</td>
+                <td>
+                  <div class="weather-info">
+                    <i class="fas fa-sun weather-icon sunny"></i>
+                    <span>Sunny</span>
+                  </div>
+                </td>
+                <td>27°C</td>
+                <td><span class="impact-badge positive">+4.5%</span></td>
+                <td>
+                  <button
+                    class="detail-btn"
+                    onclick="showDrillDown('2025-10-01')"
+                  >
+                    <i class="fas fa-eye"></i> View
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Section 3: Detailed Drill-Down Section -->
+      <div class="dashboard-section" id="drilldown">
+        <div class="section-header">
+          <h3>Detailed Hourly Breakdown</h3>
+          <div class="section-actions">
+            <select class="date-select" id="drillDownDate" onchange="updateHourlyData()">
+              <option value="2025-10-07">Oct 07, 2025</option>
+              <option value="2025-10-06">Oct 06, 2025</option>
+              <option value="2025-10-05">Oct 05, 2025</option>
+              <option value="2025-10-04">Oct 04, 2025</option>
+              <option value="2025-10-03">Oct 03, 2025</option>
+              <option value="2025-10-02">Oct 02, 2025</option>
+              <option value="2025-10-01">Oct 01, 2025</option>
+            </select>
+            <button class="action-btn" onclick="exportHourlyData()">
+              <i class="fas fa-download"></i> Export
+            </button>
+          </div>
+        </div>
+
+        <div class="drilldown-grid">
+          <!-- Hourly Sales Chart -->
+          <div class="chart-card full-width">
+            <div class="chart-header">
+              <h4>Hourly Sales Performance</h4>
+              <p class="chart-subtitle" id="hourlyChartSubtitle">
+                Sales distribution for Oct 07, 2025
+              </p>
+            </div>
+            <div class="chart-container">
+              <canvas id="hourlySalesChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Hourly Data Table -->
+          <div class="table-card full-width">
+            <h4>Hour-by-Hour Details</h4>
+            <table class="data-table compact" id="hourlyDetailsTable">
+              <thead>
+                <tr>
+                  <th>Hour</th>
+                  <th>Sales</th>
+                  <th>Orders</th>
+                  <th>Avg Order</th>
+                  <th>Customers</th>
+                  <th>Performance</th>
+                </tr>
+              </thead>
+              <tbody id="hourlyTableBody">
+                <!-- Data will be populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Weather Impact Analysis -->
+      <div class="dashboard-section" id="weather">
+        <div class="section-header">
+          <h3>Weather Impact Analysis</h3>
+        </div>
+
+        <div class="weather-grid">
+          <div class="weather-stat-card">
+            <div class="weather-stat-icon sunny">
+              <i class="fas fa-sun"></i>
+            </div>
+            <div class="weather-stat-content">
+              <h4>Sunny Days</h4>
+              <p class="stat-value">4 days</p>
+              <p class="stat-impact">
+                Avg: $8,758 <span class="positive">+5.6%</span>
+              </p>
+            </div>
+          </div>
+
+          <div class="weather-stat-card">
+            <div class="weather-stat-icon rainy">
+              <i class="fas fa-cloud-rain"></i>
+            </div>
+            <div class="weather-stat-content">
+              <h4>Rainy Days</h4>
+              <p class="stat-value">2 days</p>
+              <p class="stat-impact">
+                Avg: $7,150 <span class="negative">-7.4%</span>
+              </p>
+            </div>
+          </div>
+
+          <div class="weather-stat-card">
+            <div class="weather-stat-icon cloudy">
+              <i class="fas fa-cloud"></i>
+            </div>
+            <div class="weather-stat-content">
+              <h4>Cloudy Days</h4>
+              <p class="stat-value">1 day</p>
+              <p class="stat-impact">
+                Avg: $8,950 <span class="neutral">-0.8%</span>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings Section -->
+      <div class="dashboard-section" id="settings">
+        <div class="section-header">
+          <h3>Settings</h3>
+        </div>
+        <div class="settings-placeholder">
+          <i
+            class="fas fa-cog"
+            style="font-size: 64px; color: var(--primary-color); margin-bottom: 20px"
+          ></i>
+          <h3>Settings Page</h3>
+          <p>Configure your dashboard preferences and account settings here.</p>
+        </div>
+      </div>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>
